@@ -1,0 +1,63 @@
+x-spark: &spark
+  build: .
+  image: projet-spark:3.5.3
+  volumes:
+    - ./:/work
+
+services:
+  kafka:
+    image: apache/kafka:3.9.1
+    ports: ["29092:29092"]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,HOST://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,HOST:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+
+  spark-master:
+    <<: *spark
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master
+    ports: ["8080:8080", "7077:7077"]
+
+  spark-worker-1:
+    <<: *spark
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker --cores 2 --memory 1g spark://spark-master:7077
+    depends_on: [spark-master]
+
+  spark-worker-2:
+    <<: *spark
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker --cores 2 --memory 1g spark://spark-master:7077
+    depends_on: [spark-master]
+
+  jupyter:
+    <<: *spark
+    user: root
+    command: python3 -m jupyterlab --ip=0.0.0.0 --port=8888 --no-browser --allow-root --IdentityProvider.token=emsi
+    ports: ["8888:8888", "4040:4040"]
+    depends_on: [spark-master, minio]
+
+  # Fork communautaire : les images officielles minio/minio ont ete retirees
+  minio:
+    image: pgsty/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports: ["9000:9000", "9001:9001"]
+    volumes:
+      - minio-data:/data
+
+  mc:
+    image: pgsty/mc:latest
+    entrypoint: /bin/sh
+    command: -c "sleep infinity"
+    volumes:
+      - ./data:/data
+    depends_on: [minio]
+
+volumes:
+  minio-data:

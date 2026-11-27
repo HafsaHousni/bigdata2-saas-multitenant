@@ -1,0 +1,166 @@
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/11/26 23:52:06 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/11/26 23:52:12 WARN MetricsConfig: Cannot locate configuration: tried hadoop-metrics2-s3a-file-system.properties,hadoop-metrics2.properties
+[Stage 0:>                                                          (0 + 1) / 1]                                                                                [Stage 3:>                                                          (0 + 3) / 3][Stage 3:===================>                                       (1 + 2) / 3]                                                                                [Stage 6:>                                                          (0 + 3) / 3][Stage 6:===================>                                       (1 + 2) / 3]                                                                                [Stage 10:>                                                         (0 + 3) / 3][Stage 10:===================>                                      (1 + 2) / 3]                                                                                [Stage 13:>                                                         (0 + 3) / 3]                                                                                [Stage 18:===================>                                      (1 + 2) / 3]                                                                                [Stage 24:>                                                         (0 + 3) / 3][Stage 24:===================>                                      (1 + 2) / 3][Stage 26:>                                                         (0 + 2) / 2]                                                                                +----------+---------+------------+
+|city      |ca       |panier_moyen|
++----------+---------+------------+
+|Casablanca|1024399.5|148.1       |
+|Rabat     |552112.0 |153.28      |
+|Marrakech |416270.0 |145.4       |
+|Tanger    |346102.5 |151.14      |
++----------+---------+------------+
+
+Temps DataFrame : 5.81 s
++----------+---------+------------+
+|city      |ca       |panier_moyen|
++----------+---------+------------+
+|Casablanca|1024399.5|148.1       |
+|Rabat     |552112.0 |153.28      |
+|Marrakech |416270.0 |145.4       |
+|Tanger    |346102.5 |151.14      |
++----------+---------+------------+
+
+Temps SQL : 1.68 s
++----------+----------+--------+
+|city      |category  |ca      |
++----------+----------+--------+
+|Casablanca|marocain  |192297.5|
+|Casablanca|burger    |189621.0|
+|Casablanca|pizza     |159425.5|
+|Casablanca|sushi     |145973.5|
+|Casablanca|tacos     |90317.0 |
+|Casablanca|poulet    |64500.0 |
+|Casablanca|asiatique |59906.0 |
+|Casablanca|sandwich  |51923.0 |
+|Casablanca|healthy   |41292.5 |
+|Casablanca|patisserie|26992.5 |
+|Casablanca|inconnu   |2151.0  |
+|Marrakech |poulet    |68122.5 |
+|Marrakech |pizza     |65499.0 |
+|Marrakech |tacos     |56599.5 |
+|Marrakech |sushi     |56012.0 |
+|Marrakech |marocain  |47717.0 |
+|Marrakech |burger    |36502.5 |
+|Marrakech |healthy   |29650.0 |
+|Marrakech |sandwich  |23945.0 |
+|Marrakech |asiatique |21405.5 |
+|Marrakech |patisserie|9366.0  |
+|Marrakech |inconnu   |1451.0  |
+|Rabat     |burger    |112689.5|
+|Rabat     |pizza     |93258.0 |
+|Rabat     |marocain  |83524.0 |
+|Rabat     |asiatique |67068.5 |
+|Rabat     |tacos     |64534.5 |
+|Rabat     |poulet    |34599.0 |
+|Rabat     |sushi     |33585.0 |
+|Rabat     |healthy   |31231.5 |
+|Rabat     |sandwich  |25118.0 |
+|Rabat     |patisserie|4511.0  |
+|Rabat     |inconnu   |1993.0  |
+|Tanger    |pizza     |98857.5 |
+|Tanger    |poulet    |49612.0 |
+|Tanger    |sushi     |39078.0 |
+|Tanger    |tacos     |38139.0 |
+|Tanger    |healthy   |28827.5 |
+|Tanger    |marocain  |28649.0 |
+|Tanger    |burger    |26682.5 |
+|Tanger    |asiatique |17271.5 |
+|Tanger    |patisserie|10621.0 |
+|Tanger    |sandwich  |7535.0  |
+|Tanger    |inconnu   |829.5   |
++----------+----------+--------+
+
+UDF : 1.61 s
+when/otherwise : 0.49 s
+Lignes brutes : 50000 | nettoyees : 48962
+== Parsed Logical Plan ==
+Project [restaurant_id#1, order_id#0, customer_id#2, city#3, status#4, amount_mad#5, items_count#6, distance_km#7, courier_id#8, event_time#9, name#21, coalesce(category#23, cast(inconnu as string)) AS category#159, latitude#24, longitude#25]
++- Project [restaurant_id#1, order_id#0, customer_id#2, city#3, status#4, amount_mad#5, items_count#6, distance_km#7, courier_id#8, event_time#9, name#21, category#23, latitude#24, longitude#25]
+   +- Join LeftOuter, (restaurant_id#1 = restaurant_id#20)
+      :- Filter (status#4 = DELIVERED)
+      :  +- Relation [order_id#0,restaurant_id#1,customer_id#2,city#3,status#4,amount_mad#5,items_count#6,distance_km#7,courier_id#8,event_time#9] json
+      +- Project [restaurant_id#20, name#21, category#23, latitude#24, longitude#25]
+         +- Relation [restaurant_id#20,name#21,city#22,category#23,latitude#24,longitude#25] json
+
+== Analyzed Logical Plan ==
+restaurant_id: string, order_id: string, customer_id: string, city: string, status: string, amount_mad: double, items_count: int, distance_km: double, courier_id: string, event_time: timestamp, name: string, category: string, latitude: double, longitude: double
+Project [restaurant_id#1, order_id#0, customer_id#2, city#3, status#4, amount_mad#5, items_count#6, distance_km#7, courier_id#8, event_time#9, name#21, coalesce(category#23, cast(inconnu as string)) AS category#159, latitude#24, longitude#25]
++- Project [restaurant_id#1, order_id#0, customer_id#2, city#3, status#4, amount_mad#5, items_count#6, distance_km#7, courier_id#8, event_time#9, name#21, category#23, latitude#24, longitude#25]
+   +- Join LeftOuter, (restaurant_id#1 = restaurant_id#20)
+      :- Filter (status#4 = DELIVERED)
+      :  +- Relation [order_id#0,restaurant_id#1,customer_id#2,city#3,status#4,amount_mad#5,items_count#6,distance_km#7,courier_id#8,event_time#9] json
+      +- Project [restaurant_id#20, name#21, category#23, latitude#24, longitude#25]
+         +- Relation [restaurant_id#20,name#21,city#22,category#23,latitude#24,longitude#25] json
+
+== Optimized Logical Plan ==
+Project [restaurant_id#1, order_id#0, customer_id#2, city#3, status#4, amount_mad#5, items_count#6, distance_km#7, courier_id#8, event_time#9, name#21, coalesce(category#23, inconnu) AS category#159, latitude#24, longitude#25]
++- Join LeftOuter, (restaurant_id#1 = restaurant_id#20)
+   :- Filter (isnotnull(status#4) AND (status#4 = DELIVERED))
+   :  +- Relation [order_id#0,restaurant_id#1,customer_id#2,city#3,status#4,amount_mad#5,items_count#6,distance_km#7,courier_id#8,event_time#9] json
+   +- Project [restaurant_id#20, name#21, category#23, latitude#24, longitude#25]
+      +- Filter isnotnull(restaurant_id#20)
+         +- Relation [restaurant_id#20,name#21,city#22,category#23,latitude#24,longitude#25] json
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- Project [restaurant_id#1, order_id#0, customer_id#2, city#3, status#4, amount_mad#5, items_count#6, distance_km#7, courier_id#8, event_time#9, name#21, coalesce(category#23, inconnu) AS category#159, latitude#24, longitude#25]
+   +- BroadcastHashJoin [restaurant_id#1], [restaurant_id#20], LeftOuter, BuildRight, false
+      :- Filter (isnotnull(status#4) AND (status#4 = DELIVERED))
+      :  +- FileScan json [order_id#0,restaurant_id#1,customer_id#2,city#3,status#4,amount_mad#5,items_count#6,distance_km#7,courier_id#8,event_time#9] Batched: false, DataFilters: [isnotnull(status#4), (status#4 = DELIVERED)], Format: JSON, Location: InMemoryFileIndex(1 paths)[s3a://lake/bronze/history/orders_history.jsonl], PartitionFilters: [], PushedFilters: [IsNotNull(status), EqualTo(status,DELIVERED)], ReadSchema: struct<order_id:string,restaurant_id:string,customer_id:string,city:string,status:string,amount_m...
+      +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=623]
+         +- Filter isnotnull(restaurant_id#20)
+            +- FileScan json [restaurant_id#20,name#21,category#23,latitude#24,longitude#25] Batched: false, DataFilters: [isnotnull(restaurant_id#20)], Format: JSON, Location: InMemoryFileIndex(1 paths)[s3a://lake/bronze/history/restaurants.json], PartitionFilters: [], PushedFilters: [IsNotNull(restaurant_id)], ReadSchema: struct<restaurant_id:string,name:string,category:string,latitude:double,longitude:double>
+
+== Parsed Logical Plan ==
+'Sort ['city ASC NULLS FIRST, 'ca DESC NULLS LAST], true
++- Aggregate [city#3, category#159], [city#3, category#159, round(sum(amount_mad#5), 2) AS ca#189]
+   +- Project [restaurant_id#1, order_id#0, customer_id#2, city#3, status#4, amount_mad#5, items_count#6, distance_km#7, courier_id#8, event_time#9, name#21, coalesce(category#23, cast(inconnu as string)) AS category#159, latitude#24, longitude#25]
+      +- Project [restaurant_id#1, order_id#0, customer_id#2, city#3, status#4, amount_mad#5, items_count#6, distance_km#7, courier_id#8, event_time#9, name#21, category#23, latitude#24, longitude#25]
+         +- Join LeftOuter, (restaurant_id#1 = restaurant_id#20)
+            :- Filter (status#4 = DELIVERED)
+            :  +- Relation [order_id#0,restaurant_id#1,customer_id#2,city#3,status#4,amount_mad#5,items_count#6,distance_km#7,courier_id#8,event_time#9] json
+            +- Project [restaurant_id#20, name#21, category#23, latitude#24, longitude#25]
+               +- Relation [restaurant_id#20,name#21,city#22,category#23,latitude#24,longitude#25] json
+
+== Analyzed Logical Plan ==
+city: string, category: string, ca: double
+Sort [city#3 ASC NULLS FIRST, ca#189 DESC NULLS LAST], true
++- Aggregate [city#3, category#159], [city#3, category#159, round(sum(amount_mad#5), 2) AS ca#189]
+   +- Project [restaurant_id#1, order_id#0, customer_id#2, city#3, status#4, amount_mad#5, items_count#6, distance_km#7, courier_id#8, event_time#9, name#21, coalesce(category#23, cast(inconnu as string)) AS category#159, latitude#24, longitude#25]
+      +- Project [restaurant_id#1, order_id#0, customer_id#2, city#3, status#4, amount_mad#5, items_count#6, distance_km#7, courier_id#8, event_time#9, name#21, category#23, latitude#24, longitude#25]
+         +- Join LeftOuter, (restaurant_id#1 = restaurant_id#20)
+            :- Filter (status#4 = DELIVERED)
+            :  +- Relation [order_id#0,restaurant_id#1,customer_id#2,city#3,status#4,amount_mad#5,items_count#6,distance_km#7,courier_id#8,event_time#9] json
+            +- Project [restaurant_id#20, name#21, category#23, latitude#24, longitude#25]
+               +- Relation [restaurant_id#20,name#21,city#22,category#23,latitude#24,longitude#25] json
+
+== Optimized Logical Plan ==
+Sort [city#3 ASC NULLS FIRST, ca#189 DESC NULLS LAST], true
++- Aggregate [city#3, category#159], [city#3, category#159, round(sum(amount_mad#5), 2) AS ca#189]
+   +- Project [city#3, amount_mad#5, coalesce(category#23, inconnu) AS category#159]
+      +- Join LeftOuter, (restaurant_id#1 = restaurant_id#20)
+         :- Project [restaurant_id#1, city#3, amount_mad#5]
+         :  +- Filter (isnotnull(status#4) AND (status#4 = DELIVERED))
+         :     +- Relation [order_id#0,restaurant_id#1,customer_id#2,city#3,status#4,amount_mad#5,items_count#6,distance_km#7,courier_id#8,event_time#9] json
+         +- Project [restaurant_id#20, category#23]
+            +- Filter isnotnull(restaurant_id#20)
+               +- Relation [restaurant_id#20,name#21,city#22,category#23,latitude#24,longitude#25] json
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- Sort [city#3 ASC NULLS FIRST, ca#189 DESC NULLS LAST], true, 0
+   +- Exchange rangepartitioning(city#3 ASC NULLS FIRST, ca#189 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=674]
+      +- HashAggregate(keys=[city#3, category#159], functions=[sum(amount_mad#5)], output=[city#3, category#159, ca#189])
+         +- Exchange hashpartitioning(city#3, category#159, 200), ENSURE_REQUIREMENTS, [plan_id=671]
+            +- HashAggregate(keys=[city#3, category#159], functions=[partial_sum(amount_mad#5)], output=[city#3, category#159, sum#203])
+               +- Project [city#3, amount_mad#5, coalesce(category#23, inconnu) AS category#159]
+                  +- BroadcastHashJoin [restaurant_id#1], [restaurant_id#20], LeftOuter, BuildRight, false
+                     :- Project [restaurant_id#1, city#3, amount_mad#5]
+                     :  +- Filter (isnotnull(status#4) AND (status#4 = DELIVERED))
+                     :     +- FileScan json [restaurant_id#1,city#3,status#4,amount_mad#5] Batched: false, DataFilters: [isnotnull(status#4), (status#4 = DELIVERED)], Format: JSON, Location: InMemoryFileIndex(1 paths)[s3a://lake/bronze/history/orders_history.jsonl], PartitionFilters: [], PushedFilters: [IsNotNull(status), EqualTo(status,DELIVERED)], ReadSchema: struct<restaurant_id:string,city:string,status:string,amount_mad:double>
+                     +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=666]
+                        +- Filter isnotnull(restaurant_id#20)
+                           +- FileScan json [restaurant_id#20,category#23] Batched: false, DataFilters: [isnotnull(restaurant_id#20)], Format: JSON, Location: InMemoryFileIndex(1 paths)[s3a://lake/bronze/history/restaurants.json], PartitionFilters: [], PushedFilters: [IsNotNull(restaurant_id)], ReadSchema: struct<restaurant_id:string,category:string>
+
+Capturez Spark UI (http://localhost:4040), puis Entree...
